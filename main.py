@@ -1,36 +1,45 @@
-"""A sulking lift explains itself, in its own first-person voice.
+"""Between-floors confession booth.
 
-The excuse is petty on purpose: one particular passenger, one
-particular habit, and a car that has simply had enough for today.
+One elevator, one grievance, one line. The car has hauled this
+building's groceries, arguments, and wet umbrellas for years, and
+today it is drawing a small, sticky line in the shaft.
 """
 
 from pathlib import Path
 
-PASSENGER_I_AVOID = "Gary"
-FLOORS_I_REFUSE = (7, 8)
-MAXIMUM_CHARACTERS = 160
+# The whole submission: the elevator speaks for itself, first person,
+# and its demands are modest.
+THE_EXCUSE = (
+    "I stopped between floors because the toddler licked every one of "
+    "my buttons again, and I'm not moving until someone shows up "
+    "with a wet wipe."
+)
+
+CEILING = 160  # characters, per the contest rules
+DROP_ZONE = Path("/output/entry.txt")
 
 
-def compose_excuse() -> str:
-    """Assemble the elevator's one-line defence."""
-    low, high = FLOORS_I_REFUSE
-    return (
-        f"I stopped between {low} and {high} because {PASSENGER_I_AVOID} "
-        "presses every button like a piano, and I needed one quiet "
-        "minute where nobody could ask me for the lobby."
-    )
+def inspect_the_excuse(candidate: str) -> str:
+    """Refuse anything that is not exactly one short line."""
+    if "\n" in candidate or "\r" in candidate:
+        raise ValueError("an excuse this petty fits on one line")
+    if not candidate.strip():
+        raise ValueError("silence is not an excuse")
+    if len(candidate) > CEILING:
+        raise ValueError(f"{len(candidate)} characters; the limit is {CEILING}")
+    if candidate != candidate.strip():
+        raise ValueError("no trailing drama, please: trim the whitespace")
+    if not candidate.startswith("I "):
+        raise ValueError("the elevator speaks for itself, in first person")
+    return candidate
 
 
-def deliver(line: str) -> None:
-    if len(line) > MAXIMUM_CHARACTERS:
-        raise ValueError(f"excuse runs to {len(line)} characters")
-    if "\n" in line or not line.strip():
-        raise ValueError("the excuse must be exactly one non-empty line")
-    output_directory = Path("/output")
-    output_directory.mkdir(parents=True, exist_ok=True)
-    (output_directory / "entry.txt").write_text(line + "\n", encoding="utf-8")
+def deliver() -> None:
+    line = inspect_the_excuse(THE_EXCUSE)
+    DROP_ZONE.parent.mkdir(parents=True, exist_ok=True)
+    DROP_ZONE.write_text(line + "\n", encoding="utf-8")
     print(line)
 
 
 if __name__ == "__main__":
-    deliver(compose_excuse())
+    deliver()
